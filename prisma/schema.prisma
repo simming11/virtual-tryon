@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  avatars   Avatar[]
+}
+
+model Avatar {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  name      String
+  height    Float    // in cm
+  weight    Float    // in kg
+  gender    String   @default("unisex")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId])
+}
+
+model Shirt {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  imageUrl    String?
+  modelUrl    String?  // URL to 3D model file
+  color       String   @default("#ffffff")
+  size        String   @default("M")
+  category    String   @default("casual")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
